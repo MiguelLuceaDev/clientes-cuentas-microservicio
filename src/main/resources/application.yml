@@ -1,6 +1,6 @@
 spring:
   datasource:
-    url: jdbc:h2:mem:microdb
+    url: jdbc:h2:mem:testdb
     driver-class-name: org.h2.Driver
     username: sa
     password:
@@ -10,7 +10,11 @@ spring:
       path: /h2-console
   jpa:
     hibernate:
-      ddl-auto: update
+      ddl-auto: create-drop # Crea las tablas a partir de tus Entities al arrancar
+    defer-datasource-initialization: true # Espera a Hibernate antes de lanzar data.sql
+  sql:
+    init:
+      mode: always # Ejecuta data.sql siempre en H2
 
 springdoc:
   swagger-ui:
