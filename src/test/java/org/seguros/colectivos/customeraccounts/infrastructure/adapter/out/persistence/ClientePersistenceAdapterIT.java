@@ -77,11 +77,11 @@ class ClientePersistenceAdapterIT {
 
         clienteJpaRepository.saveAll(List.of(supera, noSupera));
 
-        List<Cliente> resultado = clientePersistenceAdapter.findConCuentaSuperiorA(new BigDecimal("1000"));
+        List<Cliente> resultado = clientePersistenceAdapter.findConCuentaSuperiorA(1000.0);
 
         assertEquals(1, resultado.size());
         assertEquals("12345678Z", resultado.get(0).getDni().getValor());
-        assertTrue(resultado.get(0).tieneSaldoTotalSuperiorA(new BigDecimal("1000")));
+        assertTrue(resultado.get(0).tieneSaldoTotalSuperiorA(1000.0));
     }
 
     @Test

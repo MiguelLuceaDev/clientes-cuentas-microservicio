@@ -7,6 +7,7 @@ import org.seguros.colectivos.customeraccounts.domain.model.TipoCuenta;
 import org.seguros.colectivos.customeraccounts.domain.model.vo.Dni;
 import org.seguros.colectivos.customeraccounts.domain.model.vo.FechaNacimiento;
 import org.seguros.colectivos.customeraccounts.domain.model.vo.Saldo;
+import org.seguros.colectivos.customeraccounts.domain.port.in.ObtenerClientePorDniUseCase;
 import org.seguros.colectivos.customeraccounts.domain.port.in.ObtenerClientesConCuentaSuperiorAUseCase;
 import org.seguros.colectivos.customeraccounts.domain.port.in.ObtenerClientesMayoresDeEdadUseCase;
 import org.seguros.colectivos.customeraccounts.domain.port.in.ObtenerClientesUseCase;
@@ -21,6 +22,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -41,6 +43,9 @@ class ClienteControllerIT {
 
     @MockitoBean
     private ObtenerClientesConCuentaSuperiorAUseCase obtenerClientesConCuentaSuperiorAUseCase;
+
+    @MockitoBean
+    private ObtenerClientePorDniUseCase obtenerClientePorDniUseCase;
 
     @Test
     void getAllClientesDevuelveRespuestaOk() throws Exception {
@@ -63,6 +68,20 @@ class ClienteControllerIT {
     }
 
     @Test
+    void getClienteByDniDevuelveClienteSolicitado() throws Exception {
+        Cliente cliente = new Cliente(
+                Dni.of("12345678Z"), "Ana", "López", "García",
+                FechaNacimiento.of(LocalDate.of(1990, 5, 10)), List.of());
+        when(obtenerClientePorDniUseCase.obtenerPorDni(any())).thenReturn(cliente);
+
+        mockMvc.perform(get("/clientes/12345678Z"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.dni").value("12345678Z"))
+                .andExpect(jsonPath("$.nombre").value("Ana"))
+                .andExpect(jsonPath("$.apellido1").value("López"));
+    }
+
+    @Test
     void getClientesMayoresDeEdadDevuelveSoloMayores() throws Exception {
         Cliente mayor = new Cliente(Dni.of("12345678Z"), "Ana", "López", "García",
                 FechaNacimiento.of(LocalDate.now().minusYears(20)), List.of());
@@ -78,7 +97,7 @@ class ClienteControllerIT {
     void getClientesConCuentaSuperiorADevuelveFiltrados() throws Exception {
         Cliente cliente = new Cliente(Dni.of("12345678Z"), "Ana", "López", "García", null,
                 List.of(new CuentaBancaria(1L, Dni.of("12345678Z"), TipoCuenta.PREMIUM, Saldo.of(new BigDecimal("150000")))));
-        when(obtenerClientesConCuentaSuperiorAUseCase.obtenerConCuentaSuperiorA(BigDecimal.valueOf(100000.0)))
+        when(obtenerClientesConCuentaSuperiorAUseCase.obtenerConCuentaSuperiorA(100000.0))
                 .thenReturn(List.of(cliente));
 
         mockMvc.perform(get("/clientes/con-cuenta-superior-a/100000.0"))

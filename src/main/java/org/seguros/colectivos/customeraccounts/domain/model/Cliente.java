@@ -56,8 +56,8 @@ public class Cliente {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    public boolean tieneSaldoTotalSuperiorA(BigDecimal cantidad) {
-        return cantidad != null && saldoTotal().compareTo(cantidad) > 0;
+    public boolean tieneSaldoTotalSuperiorA(Double cantidad) {
+        return cantidad != null && saldoTotal().compareTo(BigDecimal.valueOf(cantidad)) > 0;
     }
 
     public void agregarCuenta(CuentaBancaria cuenta) {

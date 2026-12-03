@@ -45,7 +45,7 @@ class ClienteTest {
         ));
 
         assertEquals(new BigDecimal("150.50"), cliente.saldoTotal());
-        assertTrue(cliente.tieneSaldoTotalSuperiorA(new BigDecimal("150.49")));
-        assertFalse(cliente.tieneSaldoTotalSuperiorA(new BigDecimal("150.50")));
+        assertTrue(cliente.tieneSaldoTotalSuperiorA(150.49));
+        assertFalse(cliente.tieneSaldoTotalSuperiorA(150.50));
     }
 }
