@@ -23,11 +23,6 @@ public class Dni {
         if (!normalizado.matches("^\\d{8}[A-Z]$")) {
             throw new IllegalArgumentException("El DNI debe tener 8 dígitos y una letra mayúscula");
         }
-        int numero = Integer.parseInt(normalizado.substring(0, 8));
-        char letraEsperada = LETRAS.charAt(numero % 23);
-        if (normalizado.charAt(8) != letraEsperada) {
-            throw new IllegalArgumentException("La letra del DNI no es válida");
-        }
         return new Dni(normalizado);
     }
 

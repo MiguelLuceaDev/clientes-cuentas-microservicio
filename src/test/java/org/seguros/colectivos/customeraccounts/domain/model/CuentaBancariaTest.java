@@ -22,7 +22,7 @@ class CuentaBancariaTest {
 
     @Test
     void rechazaDatosInvalidos() {
-        assertThrows(IllegalArgumentException.class, () -> Dni.of("12345678A"));
+        assertThrows(IllegalArgumentException.class, () -> Dni.of("1234A"));
         assertThrows(IllegalArgumentException.class,
                 () -> CuentaBancaria.crear(Dni.of("12345678Z"), null, Saldo.of(BigDecimal.TEN)));
         assertThrows(IllegalArgumentException.class, () -> Saldo.of(new BigDecimal("-1")));

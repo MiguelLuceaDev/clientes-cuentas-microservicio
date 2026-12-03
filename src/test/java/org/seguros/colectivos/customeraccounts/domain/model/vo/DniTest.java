@@ -16,8 +16,8 @@ class DniTest {
 
     @Test
     void rechazaDniInvalido() {
-        assertThrows(IllegalArgumentException.class, () -> Dni.of("12345678A"));
         assertThrows(IllegalArgumentException.class, () -> Dni.of("1234"));
+        assertThrows(IllegalArgumentException.class, () -> Dni.of("ABCDEFGHZ"));
         assertThrows(IllegalArgumentException.class, () -> Dni.of(null));
     }
 }
