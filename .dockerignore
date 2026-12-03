@@ -1,0 +1,11 @@
+.git
+.idea
+.mvn
+target
+*.iml
+*.log
+.DS_Store
+README.md
+Dockerfile
+docker-compose.yml
+.dockerignore
