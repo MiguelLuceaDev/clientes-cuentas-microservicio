@@ -2,6 +2,10 @@ package org.seguros.colectivos.customeraccounts.infrastructure.adapter.out.persi
 
 import org.junit.jupiter.api.Test;
 import org.seguros.colectivos.customeraccounts.domain.model.Cliente;
+import org.seguros.colectivos.customeraccounts.domain.model.CuentaBancaria;
+import org.seguros.colectivos.customeraccounts.domain.model.TipoCuenta;
+import org.seguros.colectivos.customeraccounts.domain.model.vo.Dni;
+import org.seguros.colectivos.customeraccounts.domain.model.vo.Saldo;
 import org.seguros.colectivos.customeraccounts.infrastructure.adapter.out.persistence.entity.ClienteEntity;
 import org.seguros.colectivos.customeraccounts.infrastructure.adapter.out.persistence.entity.CuentaBancariaEntity;
 import org.seguros.colectivos.customeraccounts.infrastructure.adapter.out.persistence.entity.TipoCuentaEntity;
@@ -78,5 +82,32 @@ class ClientePersistenceAdapterIT {
         assertEquals(1, resultado.size());
         assertEquals("12345678Z", resultado.get(0).getDni().getValor());
         assertTrue(resultado.get(0).tieneSaldoTotalSuperiorA(new BigDecimal("1000")));
+    }
+
+    @Test
+    void saveGuardaClienteNuevoConCuenta() {
+        Dni dni = Dni.of("12345678Z");
+        Cliente nuevo = new Cliente(dni, null, null, null, null, new java.util.ArrayList<>());
+        nuevo.agregarCuenta(CuentaBancaria.crear(dni, TipoCuenta.NORMAL, Saldo.of(new BigDecimal("100.00"))));
+
+        Cliente guardado = clientePersistenceAdapter.save(nuevo);
+
+        assertNotNull(guardado.getDni());
+        assertEquals(1, guardado.getCuentas().size());
+        assertNotNull(guardado.getCuentas().get(0).getId());
+    }
+
+    @Test
+    void saveAgregaCuentaAClienteExistente() {
+        ClienteEntity existente = new ClienteEntity("12345678Z", "Ana", "López", null, null);
+        existente.getCuentas().add(new CuentaBancariaEntity(null, existente, TipoCuentaEntity.NORMAL, new BigDecimal("50.00")));
+        clienteJpaRepository.save(existente);
+
+        Cliente cliente = clientePersistenceAdapter.findByDni(Dni.of("12345678Z")).orElseThrow();
+        cliente.agregarCuenta(CuentaBancaria.crear(Dni.of("12345678Z"), TipoCuenta.PREMIUM, Saldo.of(new BigDecimal("200.00"))));
+
+        Cliente guardado = clientePersistenceAdapter.save(cliente);
+
+        assertEquals(2, guardado.getCuentas().size());
     }
 }
