@@ -44,4 +44,21 @@ class ClientePersistenceAdapterIT {
         assertEquals(new BigDecimal("1500.00"), obtenido.getCuentas().get(0).getTotal().getValor());
         assertEquals("PREMIUM", obtenido.getCuentas().get(0).getTipoCuenta().name());
     }
+
+    @Test
+    void findMayoresDeEdadDevuelveSoloClientesConEdadMayorOIgualA18() {
+        ClienteEntity mayor = new ClienteEntity("12345678Z", "Ana", "López", "García", LocalDate.now().minusYears(20));
+        mayor.getCuentas().add(new CuentaBancariaEntity(null, mayor, TipoCuentaEntity.NORMAL, new BigDecimal("100.00")));
+
+        ClienteEntity menor = new ClienteEntity("87654321X", "Luis", "Pérez", "Soto", LocalDate.now().minusYears(16));
+        menor.getCuentas().add(new CuentaBancariaEntity(null, menor, TipoCuentaEntity.JUNIOR, new BigDecimal("50.00")));
+
+        clienteJpaRepository.saveAll(List.of(mayor, menor));
+
+        List<Cliente> resultado = clientePersistenceAdapter.findMayoresDeEdad();
+
+        assertEquals(1, resultado.size());
+        assertEquals("12345678Z", resultado.get(0).getDni().getValor());
+        assertTrue(resultado.get(0).esMayorDeEdad());
+    }
 }

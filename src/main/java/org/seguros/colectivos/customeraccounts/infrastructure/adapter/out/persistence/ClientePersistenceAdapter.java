@@ -22,4 +22,11 @@ public class ClientePersistenceAdapter implements ClienteRepositoryPort {
                 .map(clienteMapper::toDomain)
                 .toList();
     }
+
+    @Override
+    public List<Cliente> findMayoresDeEdad() {
+        return findAllConCuentas().stream()
+                .filter(Cliente::esMayorDeEdad)
+                .toList();
+    }
 }

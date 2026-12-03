@@ -7,4 +7,6 @@ import java.util.List;
 public interface ClienteRepositoryPort {
 
     List<Cliente> findAllConCuentas();
+
+    List<Cliente> findMayoresDeEdad();
 }

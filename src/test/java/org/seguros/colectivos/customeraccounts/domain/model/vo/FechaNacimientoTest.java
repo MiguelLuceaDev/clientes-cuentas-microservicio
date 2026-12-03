@@ -21,4 +21,11 @@ class FechaNacimientoTest {
     void rechazaFechaFutura() {
         assertThrows(IllegalArgumentException.class, () -> FechaNacimiento.of(LocalDate.now().plusDays(1)));
     }
+
+    @Test
+    void validaMayorDeEdadIncluyendoLimite18Anios() {
+        assertTrue(FechaNacimiento.of(LocalDate.now().minusYears(18)).esMayorDeEdad());
+        assertTrue(FechaNacimiento.of(LocalDate.now().minusYears(30)).esMayorDeEdad());
+        assertFalse(FechaNacimiento.of(LocalDate.now().minusYears(18).plusDays(1)).esMayorDeEdad());
+    }
 }

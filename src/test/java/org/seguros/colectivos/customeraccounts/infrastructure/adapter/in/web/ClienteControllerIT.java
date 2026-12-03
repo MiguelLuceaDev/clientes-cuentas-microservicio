@@ -7,6 +7,7 @@ import org.seguros.colectivos.customeraccounts.domain.model.TipoCuenta;
 import org.seguros.colectivos.customeraccounts.domain.model.vo.Dni;
 import org.seguros.colectivos.customeraccounts.domain.model.vo.FechaNacimiento;
 import org.seguros.colectivos.customeraccounts.domain.model.vo.Saldo;
+import org.seguros.colectivos.customeraccounts.domain.port.in.ObtenerClientesMayoresDeEdadUseCase;
 import org.seguros.colectivos.customeraccounts.domain.port.in.ObtenerClientesUseCase;
 import org.seguros.colectivos.customeraccounts.infrastructure.adapter.in.web.mapper.ClienteWebMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +35,9 @@ class ClienteControllerIT {
     @MockitoBean
     private ObtenerClientesUseCase obtenerClientesUseCase;
 
+    @MockitoBean
+    private ObtenerClientesMayoresDeEdadUseCase obtenerClientesMayoresDeEdadUseCase;
+
     @Test
     void getAllClientesDevuelveRespuestaOk() throws Exception {
         Cliente cliente = new Cliente(
@@ -52,5 +56,17 @@ class ClienteControllerIT {
                 .andExpect(jsonPath("$[0].fechaNacimiento").value("10/05/1990"))
                 .andExpect(jsonPath("$[0].cuentas[0].tipoCuenta").value("PREMIUM"))
                 .andExpect(jsonPath("$[0].cuentas[0].total").value(1500.00));
+    }
+
+    @Test
+    void getClientesMayoresDeEdadDevuelveSoloMayores() throws Exception {
+        Cliente mayor = new Cliente(Dni.of("12345678Z"), "Ana", "López", "García",
+                FechaNacimiento.of(LocalDate.now().minusYears(20)), List.of());
+        when(obtenerClientesMayoresDeEdadUseCase.obtenerMayoresDeEdad()).thenReturn(List.of(mayor));
+
+        mockMvc.perform(get("/clientes/mayores-de-edad"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].dni").value("12345678Z"));
     }
 }
