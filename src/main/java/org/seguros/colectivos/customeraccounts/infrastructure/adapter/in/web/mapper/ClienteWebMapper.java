@@ -17,25 +17,26 @@ public class ClienteWebMapper {
         }
         List<CuentaBancariaResponse> cuentas = cliente.getCuentas() == null ? List.of()
                 : cliente.getCuentas().stream().map(this::toResponse).toList();
-        return ClienteResponse.builder()
-                .dni(cliente.getDni().getValor())
-                .nombre(cliente.getNombre())
-                .apellido1(cliente.getApellido1())
-                .apellido2(cliente.getApellido2())
-                .fechaNacimiento(cliente.getFechaNacimiento() != null ? cliente.getFechaNacimiento().formatear() : null)
-                .cuentas(cuentas)
-                .build();
+
+        ClienteResponse response = new ClienteResponse();
+        response.setDni(cliente.getDni().getValor());
+        response.setNombre(cliente.getNombre());
+        response.setApellido1(cliente.getApellido1());
+        response.setApellido2(cliente.getApellido2());
+        response.setFechaNacimiento(cliente.getFechaNacimiento() != null ? cliente.getFechaNacimiento().formatear() : null);
+        response.setCuentas(cuentas);
+        return response;
     }
 
     public CuentaBancariaResponse toResponse(CuentaBancaria cuenta) {
         if (cuenta == null) {
             return null;
         }
-        return CuentaBancariaResponse.builder()
-                .id(cuenta.getId())
-                .dniCliente(cuenta.getDniCliente().getValor())
-                .tipoCuenta(cuenta.getTipoCuenta().name())
-                .total(cuenta.getTotal().getValor())
-                .build();
+        CuentaBancariaResponse response = new CuentaBancariaResponse();
+        response.setId(cuenta.getId());
+        response.setDniCliente(cuenta.getDniCliente().getValor());
+        response.setTipoCuenta(cuenta.getTipoCuenta().name());
+        response.setTotal(cuenta.getTotal().getValor() != null ? cuenta.getTotal().getValor().doubleValue() : null);
+        return response;
     }
 }
