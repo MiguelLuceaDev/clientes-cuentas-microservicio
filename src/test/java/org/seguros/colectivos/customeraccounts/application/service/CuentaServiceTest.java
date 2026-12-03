@@ -5,12 +5,14 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.seguros.colectivos.customeraccounts.domain.exception.CuentaNoEncontradaException;
 import org.seguros.colectivos.customeraccounts.domain.model.Cliente;
 import org.seguros.colectivos.customeraccounts.domain.model.CuentaBancaria;
 import org.seguros.colectivos.customeraccounts.domain.model.TipoCuenta;
 import org.seguros.colectivos.customeraccounts.domain.model.vo.Dni;
 import org.seguros.colectivos.customeraccounts.domain.model.vo.Saldo;
 import org.seguros.colectivos.customeraccounts.domain.port.out.ClienteRepositoryPort;
+import org.seguros.colectivos.customeraccounts.domain.port.out.CuentaBancariaRepositoryPort;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -25,6 +27,9 @@ class CuentaServiceTest {
 
     @Mock
     private ClienteRepositoryPort clienteRepositoryPort;
+
+    @Mock
+    private CuentaBancariaRepositoryPort cuentaBancariaRepositoryPort;
 
     @InjectMocks
     private CuentaService cuentaService;
@@ -72,5 +77,27 @@ class CuentaServiceTest {
         assertEquals("87654321X", creada.getDniCliente().getValor());
         verify(clienteRepositoryPort).save(argThat(c ->
                 c.getDni().getValor().equals("87654321X") && c.getNombre() == null && c.getCuentas().size() == 1));
+    }
+
+    @Test
+    void actualizarSaldoActualizaCuentaExistente() {
+        CuentaBancaria cuenta = new CuentaBancaria(1L, Dni.of("12345678Z"), TipoCuenta.PREMIUM, Saldo.of(new BigDecimal("100.00")));
+        when(cuentaBancariaRepositoryPort.findById(1L)).thenReturn(Optional.of(cuenta));
+        when(cuentaBancariaRepositoryPort.save(any(CuentaBancaria.class))).thenAnswer(inv -> inv.getArgument(0));
+
+        CuentaBancaria actualizada = cuentaService.actualizarSaldo(1L, Saldo.of(new BigDecimal("200.00")));
+
+        assertEquals(new BigDecimal("200.00"), actualizada.getTotal().getValor());
+        assertEquals(1L, actualizada.getId());
+        verify(cuentaBancariaRepositoryPort).save(any(CuentaBancaria.class));
+    }
+
+    @Test
+    void actualizarSaldoLanzaExcepcionSiCuentaNoExiste() {
+        when(cuentaBancariaRepositoryPort.findById(99L)).thenReturn(Optional.empty());
+
+        assertThrows(CuentaNoEncontradaException.class,
+                () -> cuentaService.actualizarSaldo(99L, Saldo.of(new BigDecimal("200.00"))));
+        verify(cuentaBancariaRepositoryPort, never()).save(any());
     }
 }
