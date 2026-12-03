@@ -192,9 +192,10 @@ components:
           example: López
         fechaNacimiento:
           type: string
-          format: date
+          pattern: '^\\d{2}/\\d{2}/\\d{4}$'
           nullable: true
-          example: 1959-09-12
+          example: '12/09/1959'
+          description: Fecha de nacimiento en formato dd/MM/yyyy
         cuentas:
           type: array
           items:
