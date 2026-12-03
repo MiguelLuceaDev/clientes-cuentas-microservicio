@@ -7,6 +7,7 @@ import org.seguros.colectivos.customeraccounts.domain.model.TipoCuenta;
 import org.seguros.colectivos.customeraccounts.domain.model.vo.Dni;
 import org.seguros.colectivos.customeraccounts.domain.model.vo.FechaNacimiento;
 import org.seguros.colectivos.customeraccounts.domain.model.vo.Saldo;
+import org.seguros.colectivos.customeraccounts.domain.port.in.ObtenerClientesConCuentaSuperiorAUseCase;
 import org.seguros.colectivos.customeraccounts.domain.port.in.ObtenerClientesMayoresDeEdadUseCase;
 import org.seguros.colectivos.customeraccounts.domain.port.in.ObtenerClientesUseCase;
 import org.seguros.colectivos.customeraccounts.infrastructure.adapter.in.web.mapper.ClienteWebMapper;
@@ -38,6 +39,9 @@ class ClienteControllerIT {
     @MockitoBean
     private ObtenerClientesMayoresDeEdadUseCase obtenerClientesMayoresDeEdadUseCase;
 
+    @MockitoBean
+    private ObtenerClientesConCuentaSuperiorAUseCase obtenerClientesConCuentaSuperiorAUseCase;
+
     @Test
     void getAllClientesDevuelveRespuestaOk() throws Exception {
         Cliente cliente = new Cliente(
@@ -65,6 +69,19 @@ class ClienteControllerIT {
         when(obtenerClientesMayoresDeEdadUseCase.obtenerMayoresDeEdad()).thenReturn(List.of(mayor));
 
         mockMvc.perform(get("/clientes/mayores-de-edad"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.length()").value(1))
+                .andExpect(jsonPath("$[0].dni").value("12345678Z"));
+    }
+
+    @Test
+    void getClientesConCuentaSuperiorADevuelveFiltrados() throws Exception {
+        Cliente cliente = new Cliente(Dni.of("12345678Z"), "Ana", "López", "García", null,
+                List.of(new CuentaBancaria(1L, Dni.of("12345678Z"), TipoCuenta.PREMIUM, Saldo.of(new BigDecimal("150000")))));
+        when(obtenerClientesConCuentaSuperiorAUseCase.obtenerConCuentaSuperiorA(BigDecimal.valueOf(100000.0)))
+                .thenReturn(List.of(cliente));
+
+        mockMvc.perform(get("/clientes/con-cuenta-superior-a/100000.0"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.length()").value(1))
                 .andExpect(jsonPath("$[0].dni").value("12345678Z"));

@@ -1,6 +1,7 @@
 package org.seguros.colectivos.customeraccounts.infrastructure.adapter.in.web;
 
 import lombok.RequiredArgsConstructor;
+import org.seguros.colectivos.customeraccounts.domain.port.in.ObtenerClientesConCuentaSuperiorAUseCase;
 import org.seguros.colectivos.customeraccounts.domain.port.in.ObtenerClientesMayoresDeEdadUseCase;
 import org.seguros.colectivos.customeraccounts.domain.port.in.ObtenerClientesUseCase;
 import org.seguros.colectivos.customeraccounts.infrastructure.adapter.in.web.api.ClientesApi;
@@ -9,6 +10,7 @@ import org.seguros.colectivos.customeraccounts.infrastructure.adapter.in.web.map
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @RestController
@@ -17,11 +19,21 @@ public class ClienteController implements ClientesApi {
 
     private final ObtenerClientesUseCase obtenerClientesUseCase;
     private final ObtenerClientesMayoresDeEdadUseCase obtenerClientesMayoresDeEdadUseCase;
+    private final ObtenerClientesConCuentaSuperiorAUseCase obtenerClientesConCuentaSuperiorAUseCase;
     private final ClienteWebMapper clienteWebMapper;
 
     @Override
     public ResponseEntity<List<ClienteResponse>> getAllClientes() {
         List<ClienteResponse> response = obtenerClientesUseCase.obtenerTodos().stream()
+                .map(clienteWebMapper::toResponse)
+                .toList();
+        return ResponseEntity.ok(response);
+    }
+
+    @Override
+    public ResponseEntity<List<ClienteResponse>> getClientesConCuentaSuperiorA(Double cantidad) {
+        List<ClienteResponse> response = obtenerClientesConCuentaSuperiorAUseCase
+                .obtenerConCuentaSuperiorA(BigDecimal.valueOf(cantidad)).stream()
                 .map(clienteWebMapper::toResponse)
                 .toList();
         return ResponseEntity.ok(response);

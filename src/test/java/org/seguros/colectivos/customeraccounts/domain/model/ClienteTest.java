@@ -3,7 +3,9 @@ package org.seguros.colectivos.customeraccounts.domain.model;
 import org.junit.jupiter.api.Test;
 import org.seguros.colectivos.customeraccounts.domain.model.vo.Dni;
 import org.seguros.colectivos.customeraccounts.domain.model.vo.FechaNacimiento;
+import org.seguros.colectivos.customeraccounts.domain.model.vo.Saldo;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -32,5 +34,18 @@ class ClienteTest {
         assertFalse(menor.esMayorDeEdad());
         assertThrows(IllegalArgumentException.class,
                 () -> FechaNacimiento.of(LocalDate.now().plusDays(1)));
+    }
+
+    @Test
+    void calculaSaldoTotalYFiltraPorCantidadSuperior() {
+        Dni dni = Dni.of("12345678Z");
+        Cliente cliente = new Cliente(dni, "Ana", "López", null, null, List.of(
+                new CuentaBancaria(1L, dni, TipoCuenta.NORMAL, Saldo.of(new BigDecimal("100.00"))),
+                new CuentaBancaria(2L, dni, TipoCuenta.PREMIUM, Saldo.of(new BigDecimal("50.50")))
+        ));
+
+        assertEquals(new BigDecimal("150.50"), cliente.saldoTotal());
+        assertTrue(cliente.tieneSaldoTotalSuperiorA(new BigDecimal("150.49")));
+        assertFalse(cliente.tieneSaldoTotalSuperiorA(new BigDecimal("150.50")));
     }
 }

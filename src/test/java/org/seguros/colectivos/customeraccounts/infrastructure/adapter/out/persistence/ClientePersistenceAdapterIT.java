@@ -61,4 +61,22 @@ class ClientePersistenceAdapterIT {
         assertEquals("12345678Z", resultado.get(0).getDni().getValor());
         assertTrue(resultado.get(0).esMayorDeEdad());
     }
+
+    @Test
+    void findConCuentaSuperiorAFiltraPorSumaTotalDeCuentas() {
+        ClienteEntity supera = new ClienteEntity("12345678Z", "Ana", "López", "García", LocalDate.of(1990, 1, 1));
+        supera.getCuentas().add(new CuentaBancariaEntity(null, supera, TipoCuentaEntity.NORMAL, new BigDecimal("600.00")));
+        supera.getCuentas().add(new CuentaBancariaEntity(null, supera, TipoCuentaEntity.PREMIUM, new BigDecimal("500.00")));
+
+        ClienteEntity noSupera = new ClienteEntity("87654321X", "Luis", "Pérez", "Soto", LocalDate.of(1991, 2, 2));
+        noSupera.getCuentas().add(new CuentaBancariaEntity(null, noSupera, TipoCuentaEntity.JUNIOR, new BigDecimal("1000.00")));
+
+        clienteJpaRepository.saveAll(List.of(supera, noSupera));
+
+        List<Cliente> resultado = clientePersistenceAdapter.findConCuentaSuperiorA(new BigDecimal("1000"));
+
+        assertEquals(1, resultado.size());
+        assertEquals("12345678Z", resultado.get(0).getDni().getValor());
+        assertTrue(resultado.get(0).tieneSaldoTotalSuperiorA(new BigDecimal("1000")));
+    }
 }

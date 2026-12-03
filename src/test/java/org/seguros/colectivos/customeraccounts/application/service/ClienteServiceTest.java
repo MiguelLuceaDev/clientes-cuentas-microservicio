@@ -10,6 +10,7 @@ import org.seguros.colectivos.customeraccounts.domain.model.vo.Dni;
 import org.seguros.colectivos.customeraccounts.domain.model.vo.FechaNacimiento;
 import org.seguros.colectivos.customeraccounts.domain.port.out.ClienteRepositoryPort;
 
+import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -48,5 +49,17 @@ class ClienteServiceTest {
 
         assertEquals(mayores, resultado);
         verify(clienteRepositoryPort).findMayoresDeEdad();
+    }
+
+    @Test
+    void obtenerConCuentaSuperiorADevuelveClientesDelRepositorio() {
+        BigDecimal cantidad = new BigDecimal("1000");
+        List<Cliente> clientes = List.of(new Cliente(Dni.of("12345678Z"), "Ana", "López", null, null, List.of()));
+        when(clienteRepositoryPort.findConCuentaSuperiorA(cantidad)).thenReturn(clientes);
+
+        List<Cliente> resultado = clienteService.obtenerConCuentaSuperiorA(cantidad);
+
+        assertEquals(clientes, resultado);
+        verify(clienteRepositoryPort).findConCuentaSuperiorA(cantidad);
     }
 }

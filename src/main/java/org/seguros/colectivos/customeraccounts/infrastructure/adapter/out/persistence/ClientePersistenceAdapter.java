@@ -7,6 +7,7 @@ import org.seguros.colectivos.customeraccounts.infrastructure.adapter.out.persis
 import org.seguros.colectivos.customeraccounts.infrastructure.adapter.out.persistence.repository.ClienteJpaRepository;
 import org.springframework.stereotype.Component;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 @Component
@@ -27,6 +28,13 @@ public class ClientePersistenceAdapter implements ClienteRepositoryPort {
     public List<Cliente> findMayoresDeEdad() {
         return findAllConCuentas().stream()
                 .filter(Cliente::esMayorDeEdad)
+                .toList();
+    }
+
+    @Override
+    public List<Cliente> findConCuentaSuperiorA(BigDecimal cantidad) {
+        return findAllConCuentas().stream()
+                .filter(cliente -> cliente.tieneSaldoTotalSuperiorA(cantidad))
                 .toList();
     }
 }

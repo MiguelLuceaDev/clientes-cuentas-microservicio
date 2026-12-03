@@ -6,6 +6,8 @@ import lombok.Getter;
 import org.seguros.colectivos.customeraccounts.domain.model.vo.Dni;
 import org.seguros.colectivos.customeraccounts.domain.model.vo.FechaNacimiento;
 
+import java.math.BigDecimal;
+
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -46,6 +48,16 @@ public class Cliente {
 
     public boolean esMayorDeEdad() {
         return fechaNacimiento != null && fechaNacimiento.esMayorDeEdad();
+    }
+
+    public BigDecimal saldoTotal() {
+        return cuentas.stream()
+                .map(cuenta -> cuenta.getTotal().getValor())
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+    }
+
+    public boolean tieneSaldoTotalSuperiorA(BigDecimal cantidad) {
+        return cantidad != null && saldoTotal().compareTo(cantidad) > 0;
     }
 
     public void agregarCuenta(CuentaBancaria cuenta) {
